@@ -37,7 +37,7 @@ export function useQuestionaire(options?: { auto?: boolean }) {
   };
 
   const isComplete = useMemo(
-    () => currentQuestionIndex >= questions.length,
+    () => questions.length > 0 && currentQuestionIndex >= questions.length,
     [questions, currentQuestionIndex],
   );
 
