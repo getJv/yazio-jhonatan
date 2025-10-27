@@ -1,13 +1,70 @@
-# React Template (Rsbuild + Typia + Cypress)
+# YAZIO - trial day Jhonatan
 
-Simple React template with:
+## key points about the project
 
-- Rsbuild for fast dev/build
-- Json Server for API mock
-- Typia for runtime validation
-- Cypress (separate workspace) for E2E tests
+Note: The setup instructions are in next session.
 
-This README explains how to start the project, how to run the mock API, how to run Cypress tests, the main directories, and how Typia validation works.
+This project implements a welcome funnel with a dynamic questionnaire and a CTA powered by an A/B/C experiment, optimized for architectural clarity and automated tests. Below are concise points for a quick technical review.
+
+- Core features
+  - Dynamic questionnaire fetched from a mock API (json-server) with Typia runtime validation to guarantee data shape.
+  - Step-by-step navigation that persists user answers and detects the end of the flow.
+  - Type-driven rendering: single or multiple choice with specialized components.
+  - CTA variant fetched from the backend and reflected in UI label/behavior.
+
+- Project organization (high level)
+  - src/features/welcome-funnel/
+    - components/
+      - Questionnaire.tsx: orchestrates flow and rendering.
+      - QuestionHandler.tsx: routes question type to the correct component.
+    - hooks/
+      - useQuestionaire.ts: state, loading, answers, progression, and completion.
+    - services/
+      - questions.api.ts and cta.api.ts: HTTP access, validated via typia.assert.
+    - types/: domain types (Question, Cta, etc.).
+  - shared/services/http.ts: Axios client configured by VITE_ variables.
+  - tests/json-server/db.json: mock API data used in dev and tests.
+
+- Architecture and data flow
+  - Loading: fetchQuestions() hydrates the questionnaire; fetchCtaType() retrieves the CTA variant and is runtime-validated with Typia.
+  - State: useQuestionaire keeps an answers map Record<questionId, string[]> and the current index; isComplete is derived from questions length and index.
+  - Rendering: QuestionHandler maps answer_type ("single" | "multiple") to SimpleChoice/MultipleChoice, making it easy to extend with new types.
+  - Merging profile + quiz data: the MVP stores quiz answers locally. On submit (triggered by the CTA), answers are transformed into a normalized payload. If user profile data is collected earlier (e.g., age, gender), it is merged as { profile, quiz: answers } and validated before sending. If profile is absent, only quiz data is sent.
+
+- CTA variant behavior and tracking
+  - Variants come from GET /cta-type and map to types "control" | "controlB" | "controlC". The variant controls button label/appearance/action without complex branching.
+  - Recommended tracking (not coupled at runtime):
+    - cta_impression with { variant } when the type is fetched.
+    - cta_click with { variant } when the user clicks.
+    - funnel_complete with { variant, answeredCount } when isComplete turns true or on final submit.
+  - In dev/tests the variant is deterministic via the mock DB, ensuring reproducible scenarios.
+
+- AI usage and manual intervention
+  - No AI is used at runtime in the product. AI was used during development to accelerate documentation and test planning.
+  - Manual work: schema design and strict Typia validation, the question-type routing, state machine for progression, and Cypress specs were authored and curated by hand.
+
+- What I would extend with more time
+  - Persist submission: POST a validated { profile, quiz } payload and handle server errors/retries.
+  - Analytics service: add a small adapter (e.g., window.dataLayer or SDK) to emit the events above with sampling and privacy guards.
+  - Variant allocation: add exposure control and bucketing rules (sticky assignment) instead of fully server-decided type.
+  - Accessibility & UX: better focus management between steps, keyboard navigation, and progress indicators.
+  - i18n: move copy keys to a translation layer and cover pluralization.
+  - Tests: add unit tests for the hook and component mapping; increase E2E coverage for edge cases.
+
+- End-to-end tests (Cypress) and results
+  - Specs cover loading, answering/progression, and CTA behavior (including variants).
+
+| Spec | Result |
+|---|---|
+| questionnaire.answering.cy.ts | ✔ Passed |
+| questionnaire.cta.cy.ts | ✔ Passed |
+| questionnaire.loading.cy.ts | ✔ Passed |
+| All specs | ✔ All specs passed! |
+
+
+## Development setup
+
+This project was built using my [spa-react-template](https://github.com/getJv/spa-react-template)
 
 ---
 
