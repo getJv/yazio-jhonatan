@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useQuestionaire } from '../hooks/useQuestionaire';
-import { CTA } from './CTA';
+import { useCta } from '../hooks/useCta';
+import { CtaHandler } from './CtaHandler.tsx';
 import { QuestionHandler } from './QuestionHandler.tsx';
 
 export function Questionnaire() {
@@ -9,10 +10,18 @@ export function Questionnaire() {
       auto: true,
     });
 
+  const { ctaType, loading: ctaLoading, error: ctaError, fetchCta } = useCta();
+
   const question = useMemo(
     () => questions[currentQuestionIndex],
     [questions, currentQuestionIndex],
   );
+
+  useEffect(() => {
+    if (isComplete) {
+      void fetchCta();
+    }
+  }, [isComplete, fetchCta]);
 
   const renderQuestions = () => {
     if (isComplete) return <div></div>;
@@ -24,8 +33,11 @@ export function Questionnaire() {
   };
 
   const renderCTA = () => {
-    if (isComplete) return <CTA />;
-    return <div></div>;
+    if (!isComplete) return null;
+    if (ctaLoading) return <div>Loading CTA...</div>;
+    if (ctaError) return <div>Fail to load CTA.</div>;
+    if (!ctaType) return null;
+    return <CtaHandler type={ctaType} />;
   };
 
   return (

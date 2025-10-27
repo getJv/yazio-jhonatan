@@ -3,7 +3,7 @@ import type { Question } from '../types';
 import typia from 'typia';
 
 export async function fetchQuestions() {
-  const { data } = await http.get('/questions');
+  const { data } = await http.get<Question>('/questions');
   // Normalize IDs to strings before validating with typia
   const normalized = (Array.isArray(data) ? data : []).map((q: any) => ({
     ...q,

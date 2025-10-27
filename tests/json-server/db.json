@@ -34,5 +34,8 @@
       ]
     }
 
-  ]
+  ],
+  "cta-type": {
+    "type": "control"
+  }
 }
