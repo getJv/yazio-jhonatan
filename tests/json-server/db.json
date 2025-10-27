@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "title_key": "GROUP_AGE",
+      "can_skip": true ,
+      "answer_type": "single",
+      "alternatives":[
+        {"id": 1, "title_key": "AGE_16_26" },
+        {"id": 2, "title_key": "AGE_30_49" },
+        {"id": 3, "title_key": "AGE_50_69" },
+        {"id": 4, "title_key": "AGE_70_PLUS"}
+      ]
+    },
+    {
+      "id": 2,
+      "title_key": "GROUP_GENDER",
+      "can_skip": false ,
+      "answer_type": "single",
+      "alternatives":[
+        {"id": 5, "title_key": "FEMALE" },
+        {"id": 6, "title_key": "MALE" }
+      ]
+    },
+    {
+      "id": 3,
+      "title_key": "GROUP_MAIN_GOAL",
+      "can_skip": false ,
+      "answer_type": "multiple",
+      "alternatives":[
+        {"id": 7, "title_key": "LOSE_WEIGHT" },
+        {"id": 8, "title_key": "MAINTAIN_WEIGHT" },
+        {"id": 9, "title_key": "GAIN_WEIGHT" }
+      ]
+    }
+
+  ]
+}

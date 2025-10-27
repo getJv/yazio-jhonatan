@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# Husky pre-commit hook: run Prettier and ESLint auto-fix before committing
+
+# Exit on error
+set -e
+
+# Format and lint fix
+pnpm format:fix
+pnpm lint:fix
